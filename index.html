@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang=""en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ancient Chess — A beautifully crafted two-player chess game with an ancient aesthetic and modern glassmorphism design.">
+  <title>Ancient Chess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="app-header" id="app-header">
+    <h1 class="app-title">Ancient Chess</h1>
+    <button class="icon-btn" id="btn-settings" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+    </button>
+  </header>
+
+  <main class=""app-main" id="app-main">
+    <section class="side-panel glass-panel" id="side-panel">
+      <div class="turn-indicator white-turn" id="turn-indicator">
+        <div class="turn-dot"></div>
+        <span class="turn-text" id="turn-text">White to move</span>
+      </div>
+
+      <div class="captured-section">
+        <div class="captured-group">
+          <span class="captured-label">Captured by White</span>
+          <div class="captured-pieces" id="captured-white"></div>
+        </div>
+        <div class="captured-group">
+          <span class="captured-label">Captured by Black</span>
+          <div class="captured-pieces" id="captured-black"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn glass-btn" id="btn-new-game">New Game</button>
+        <button class="btn glass-btn" id="btn-undo">Undo</button>
+      </div>
+    </section>
+
+    <section class="board-section" id="board-container"></section>
+  </main>
+
+  <div class="overlay" id="settings-overlay"></div>
+  <aside class="settings-panel glass-panel" id="settings-panel">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="btn-close-settings" aria-label="Close settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class=""settings-body">
+      <h3 class="settings-section-title">Piece Style</h3>
+      <div class="piece-set-options">
+        <button class="piece-set-option active" data-set="fantasy">
+          <span class="set-name">Fantasy</span>
+        <div class="piece-preview"></div>
+        </button>
+        <button class="piece-set-option" data-set="cburnett">
+          <span class="set-name">Classic</span>
+          <div class="piece-preview"></div>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="promotion-overlay"></div>
+  <div class="modal glass-panel promotion-modal" id="promotion-modal">
+    <h3 class="modal-title">Choose Promotion</h3>
+    <div class="promotion-pieces" id="promotion-pieces"></div>
+  </div>
+  <div class="game-over-overlay" id="game-over-overlay">
+    <div class="game-over-content glass-panel">
+      <h2 class="game-over-title">Game Over</h2>
+      <p class="game-over-message" id="game-over-message"></p>
+      <button class="btn glass-btn" id="btn-play-again">Play Again</button>
+    </div>
+  </div>
+
+  <script></script>
+  <script></script>
+  <script></script>
+</body>
+</html>"
