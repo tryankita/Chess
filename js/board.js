@@ -5,7 +5,7 @@ class ChessBoard {
     this.selectedSquare = null;
     this.validMoves = [];
     this.isRotated = false;
-    this.pieceSet = localStorage.getItem('chess-piece-set')  'fantasy';
+    this.pieceSet = localStorage.getItem('chess-piece-set') || 'fantasy';
     this.onMove = null;
     this.onPromotionNeeded = null;
     this.onGameOver = null;
@@ -18,7 +18,7 @@ class ChessBoard {
     this.boardFrame = document.createElement('div');
     this.boardFrame.className = 'board-frame';
 
-    this.boardEl = document.createElementnt('div');
+    this.boardEl = document.createElement('div');
     this.boardEl.className = 'board';
     this.boardEl.id = 'chess-board';
 
@@ -81,13 +81,13 @@ class ChessBoard {
   }
 
   handleSquareClick(row, col) {
-    if (this.game.gameOver  this.game.onPromotionNeededionPending) return;
+    if (this.game.gameOver || this.game.promotionPending) return;
 
     const piece = this.game.getPiece(row, col);
 
     if (this.selectedSquare) {
       const fromRow = this.selectedSquare.row;
-      const fromCol = this.selectedSquareare.col;
+      const fromCol = this.selectedSquare.col;
 
       if (row === fromRow && col === fromCol) {
         this.clearSelection();
@@ -108,7 +108,7 @@ class ChessBoard {
         this.highlightCheck();
 
         if (moveResult.needsPromotion) {
-          if (thomotionNeeded) {
+          if (this.onPromotionNeeded) {
             this.onPromotionNeeded(this.game.promotionPending);
           }
           return;
@@ -135,9 +135,7 @@ class ChessBoard {
     this.selectedSquare = { row, col };
     this.squares[row][col].classList.add('selected');
     this.validMoves = this.game.getValidMoves(row, col);
-    for await (const  (const move of object) {
-        
-    } of this.validMoves) {
+    for (const move of this.validMoves) {
       const targetSquare = this.squares[move.row][move.col];
       const targetPiece = this.game.getPiece(move.row, move.col);
       if (targetPiece || move.type === 'enpassant') {
@@ -148,7 +146,7 @@ class ChessBoard {
     }
   }
 
-  clearSelectionlearSelection() {
+  clearSelection() {
     if (this.selectedSquare) {
       this.squares[this.selectedSquare.row][this.selectedSquare.col].classList.remove('selected');
     }
@@ -176,13 +174,13 @@ class ChessBoard {
         this.squares[r][c].classList.remove('in-check');
       }
     }
-    if (this.game.isKingInCheck(this.game.currentTurn))
-        const king = this.game.findKing(this.game.currentTurn);
+    if (this.game.isKingInCheck(this.game.currentTurn)) {
+      const king = this.game.findKing(this.game.currentTurn);
       if (king) {
         this.squares[king.row][king.col].classList.add('in-check');
       }
+    }
   }
-}
 
   rotateBoard() {
     this.isRotated = !this.isRotated;
