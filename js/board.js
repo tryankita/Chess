@@ -5,6 +5,7 @@ class ChessBoard {
     this.selectedSquare = null;
     this.validMoves = [];
     this.isRotated = false;
+      this.lockedColor = null;
     this.pieceSet = localStorage.getItem('chess-piece-set') || 'fantasy';
     this.onMove = null;
     this.onPromotionNeeded = null;
@@ -82,6 +83,7 @@ class ChessBoard {
 
   handleSquareClick(row, col) {
     if (this.game.gameOver || this.game.promotionPending) return;
+    if (this.lockedColor && this.game.currentTurn !== this.lockedColor) return;
 
     const piece = this.game.getPiece(row, col);
 
@@ -126,6 +128,7 @@ class ChessBoard {
       }
     } else {
       if (piece && piece.color === this.game.currentTurn) {
+        if (this.lockedColor && piece.color !== this.lockedColor) return;
         this.selectSquare(row, col);
       }
     }
@@ -183,6 +186,7 @@ class ChessBoard {
   }
 
   rotateBoard() {
+    if (this.lockedColor) return;
     this.isRotated = !this.isRotated;
     if (this.isRotated) {
       this.boardEl.classList.add('rotated');
@@ -280,4 +284,51 @@ class ChessBoard {
 
     this.renderPieces();
   }
-}
+  setLockedPerspective(color) {
+    this.lockedColor = color;
+    if (color === 'b') {
+      this.isRotated = true;
+      this.boardEl.classList.add('rotated');
+    } else {
+      this.isRotated = false;
+      this.boardEl.classList.remove('rotated');
+    }
+    this.updateCounterRotation();
+  }
+
+  applyRemoteMove(from, to) {
+    const moveResult = this.game.makeMove(from.row, from.col, to.row, to.col);
+    if (moveResult) {
+      this.clearSelection();
+      this.renderPieces();
+      this.highlightLastMove(from.row, from.col, to.row, to.col);
+      this.highlightCheck();
+      if (this.onMove) this.onMove(moveResult);
+      if (this.game.gameOver && this.onGameOver) {
+        this.onGameOver(this.game.gameResult);
+      }
+    }
+    return moveResult;
+  }
+
+  applyRemotePromotion(pieceType) {
+    this.game.completePromotion(pieceType);
+    this.renderPieces();
+    this.highlightCheck();
+    const lastMove = this.game.getLastMove();
+    if (lastMove) {
+      this.highlightLastMove(lastMove.from.row, lastMove.from.col, lastMove.to.row, lastMove.to.col);
+    }
+    if (this.onMove) this.onMove(lastMove);
+    if (this.game.gameOver && this.onGameOver) {
+      this.onGameOver(this.game.gameResult);
+    }
+  }
+
+  clearLockedPerspective() {
+    this.lockedColor = null;
+    this.isRotated = false;
+    this.boardEl.classList.remove('rotated');
+    this.updateCounterRotation();
+  }
+}   
