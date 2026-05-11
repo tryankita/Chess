@@ -288,4 +288,228 @@ class ChessGame {
 
     return false;
   }
+  isKingInCheck(color) {
+    const king = this.findKing(color);
+    if (!king) return false;
+    const enemyColor = color === WHITE ? BLACK : WHITE;
+    return this.isSquareAttackedBy(king.row, king.col, enemyColor, this.board);
+  }
+
+  wouldBeInCheck(fromRow, fromCol, toRow, toCol, color) {
+    const savedBoard = this.cloneBoard();
+
+    const piece = this.board[fromRow][fromCol];
+    this.board[toRow][toCol] = piece;
+    this.board[fromRow][fromCol] = null;
+
+    if (piece.type === PAWN && toCol !== fromCol && !savedBoard[toRow][toCol]) {
+      this.board[fromRow][toCol] = null;
+    }
+
+    if (piece.type === KING) {
+      if (toCol - fromCol === 2) {
+        this.board[toRow][5] = this.board[toRow][7];
+        this.board[toRow][7] = null;
+      } else if (fromCol - toCol === 2) {
+        this.board[toRow][3] = this.board[toRow][0];
+        this.board[toRow][0] = null;
+      }
+    }
+
+    const inCheck = this.isKingInCheck(color);
+
+    this.board = savedBoard;
+    return inCheck;
+  }
+
+  makeMove(fromRow, fromCol, toRow, toCol) {
+    if (this.gameOver) return null;
+
+    const piece = this.getPiece(fromRow, fromCol);
+    if (!piece || piece.color !== this.currentTurn) return null;
+
+    const validMoves = this.getValidMoves(fromRow, fromCol);
+    const targetMove = validMoves.find(m => m.row === toRow && m.col === toCol);
+    if (!targetMove) return null;
+
+    const moveRecord = {
+      from: { row: fromRow, col: fromCol },
+      to: { row: toRow, col: toCol },
+      piece: { ...piece },
+      captured: null,
+      type: targetMove.type,
+      castlingRightsBefore: JSON.parse(JSON.stringify(this.castlingRights)),
+      enPassantBefore: this.enPassantTarget ? { ...this.enPassantTarget } : null,
+      promotion: null
+    };
+
+    if (targetMove.type === 'capture') {
+      const captured = this.board[toRow][toCol];
+      moveRecord.captured = { ...captured };
+      this.capturedPieces[captured.color].push(captured);
+    }
+
+    if (targetMove.type === 'enpassant') {
+      const capturedRow = piece.color === WHITE ? toRow + 1 : toRow - 1;
+      const captured = this.board[capturedRow][toCol];
+      moveRecord.captured = { ...captured };
+      moveRecord.capturedPosition = { row: capturedRow, col: toCol };
+      this.capturedPieces[captured.color].push(captured);
+      this.board[capturedRow][toCol] = null;
+    }
+
+    this.board[toRow][toCol] = piece;
+    this.board[fromRow][fromCol] = null;
+
+    if (targetMove.type === 'castle-king') {
+      this.board[toRow][5] = this.board[toRow][7];
+      this.board[toRow][7] = null;
+    } else if (targetMove.type === 'castle-queen') {
+      this.board[toRow][3] = this.board[toRow][0];
+      this.board[toRow][0] = null;
+    }
+
+    if (piece.type === PAWN && Math.abs(toRow - fromRow) === 2) {
+      this.enPassantTargearget = {
+        row: (fromRow + toRow) / 2,
+        col: fromCol
+      };
+    } else {
+      this.enPassantTarget = null;
+    }
+
+    this.updateCastlingRights(piece, fromRow, fromCol, toRow, toCol);
+
+    const promotionRow = piece.color === WHITE ? 0 : 7;
+    if (piece.type === PAWN && toRow === promotionRow) {
+      this.promotionPending = { row: toRow, col: toCol, color: piece.color };
+      moveRecord.promotion = true;
+      this.moveHistory.push(moveRecord);
+      return { ...moveRecord, needsPromotion: true };
+    }
+
+    this.moveHistory.push(moveRecord);
+    this.currentTurn = this.currentTurn === WHITE ? BLACK : WHITE;
+
+    this.checkGameEnd();
+
+    return moveRecord;
+  }
+
+  completePromotion(pieceType) {
+    if (!this.promotionPending) return;
+
+    const { row, col, color } = this.promotionPending;
+    this.board[row][col] = { color, type: pieceType };
+
+    const lastMove = this.moveHistory[this.moveHistory.length - 1];
+    lastMove.promotedTo = pieceType;
+
+    this.promotionPending = null;
+    this.currentTurn = this.currentTurn === WHITE ? BLACK : WHITE;
+
+    this.checkGameEnd();
+  }
+
+  updateCastlingRights(piece, fromRow, fromCol, toRow, toCol) {
+    if (piece.type === KING) {
+      this.castlingRights[piece.color].kingSide = false;
+      this.castlingRights[piece.color].queenSide = false;
+    }
+
+    if (piece.type === ROOK) {
+      if (fromCol === 0) this.castlingRights[piece.color].queenSide = false;
+      if (fromCol === 7) this.castlingRights[piece.color].kingSide = false;
+    }
+
+    if (toRow === 0 && toCol === 7) this.castlingRights[BLACK].kingSide = false;
+    if (toRow === 0 && toCol === 0) this.castlingRights[BLACK].queenSide = false;
+    if (toRow === 7 && toCol === 7) this.castlingRights[WHITE].kingSide = false;
+    if (toRow === 7 && toCol === 0) this.castlingRights[WHITE].queenSide = false;
+  }
+
+  checkGameEnd() {
+    const hasLegalMoves = this.playerHasLegalMoves(this.currentTurn);
+    const inCheck = this.isKingInCheck(this.currentTurn);
+
+    if (!hasLegalMoves) {
+     this.gameOver = true;
+      if (inCheck) {
+        const winner = this.currentTurn === WHITE ? BLACK : WHITE;
+        this.gameResult = {
+          type: 'checkmate',
+          winner,
+          message: `${winner === WHITE ? 'White' : 'Black'} wins by checkmate`
+        };
+      } else {
+        this.gameResult = {
+          type: 'stalemate',
+          winner: null,
+          message: 'Draw by stalemate'
+        };
+      }
+    }
+  }
+
+  playerHasLegalMoves(color) {
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const piece = this.board[r][c];
+        if (piece && piece.color === color) {
+          const moves = this.getValidMoves(r, c);
+          if (moves.length > 0) return true;
+        }
+      }
+    }
+    return false;
+  
+  }
+
+  undoMove() {
+    if (this.moveHistory.length === 0) return false;
+
+    if (this.promotionPending) {
+      this.promotionPending = null;
+    }
+
+    const lastMove = this.moveHistory.pop();
+
+    this.board[lastMove.from.row][lastMove.from.col] = lastMove.piece;
+
+    if (lastMove.type === 'enpassant') {
+      this.board[lastMove.to.row][lastMove.to.col] = null;
+      this.board[lastMove.capturedPosition.row][lastMove.capturedPosition.col] = lastMove.captured;
+      const idx = this.capturedPieces[lastMove.captured.color].length - 1;
+      this.capturedPieces[lastMove.captured.color].splice(idx, 1);
+    } else if (lastMove.captured) {
+      this.board[lastMove.to.row][lastMove.to.col] = lastMove.captured;
+      const idx = this.capturedPieces[lastMove.captured.color].length - 1;
+      this.capturedPieces[lastMove.captured.color].splice(idx, 1);
+    } else {
+      this.board[lastMove.to.row][lastMove.to.col] = null;
+    }
+
+    if (lastMove.type === 'castle-king') {
+      const row = lastMove.to.row;
+      this.board[row][7] = this.board[row][5];
+      this.board[row][5] = null;
+    } else if (lastMove.type === 'castle-queen') {
+      const row = lastMove.to.row;
+      this.board[row][0] = this.board[row][3];
+      this.board[row][3] = null;
+    }
+
+    this.castlingRights = lastMove.castlingRightsBefore;
+    this.enPassantTarget = lastMove.enPassantBefore;
+    this.currentTurn = lastMove.piece.color;
+    this.gameOver = false;
+    this.gameResult = null;
+
+    return true;
+  }
+
+  getLastMove() {
+    if (this.moveHistory.length === 0) return null;
+    return this.moveHistory[this.moveHistory.length - 1];
+  }
 }
