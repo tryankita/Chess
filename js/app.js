@@ -299,5 +299,181 @@ class ChessApp {
     };
     this.showGameOver(this.game.gameResult);
   }
+  returnToLobby() {
+    this.disconnectOverlay.classList.remove('visible');
+    this.gameOverOverlay.classList.remove('visible');
+    if (this.multiplayer) {
+      this.multiplayer.disconnect();
+      this.multiplayer = null;
+    
+    }
+    this.board.clearLockedPerspective();
+    this.board.resetBoard();
+    this.connectionStatus.style.display = 'none';
+    this.updateUI();
+    this.showLobby();
+  }
 
+  copyRoomCode() {
+    if (this.multiplayer && this.multiplayer.roomCode) {
+      navigator.clipboard.writeText(this.multiplayer.roomCode).then(() => {
+        const btn = document.getElementById('btn-copy-code');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 1500);
+      });
+    }
+  }
+
+  initSettingsState() {
+    const currentSet = this.board.pieceSet;
+    const activeOption = document.querySelector(`.piece-set-option[data-set="${currentSet}"]`);
+    if (activeOption) {
+      document.querySelectorAll('.piece-set-option').forEach(o => o.classList.remove('active'));
+      activeOption.classList.add('active');
+    }
+    this.updatePieceSetPreviews();
+  }
+
+  updatePieceSetPreviews() {
+    document.querySelectorAll('.piece-set-option').forEach(option => {
+      const setName = option.dataset.set;
+      const previewContainer = option.querySelector('.piece-preview');
+      if (previewContainer) {
+        previewContainer.innerHTML = '';
+        const previewPieces = ['wN', 'wQ', 'bN', 'bQ'];
+        previewPieces.forEach(p => {
+          const img = document.createElement('img');
+          img.src = `assets/pieces/${setName}/${p}.svg`;
+          img.alt = p;
+          previewContainer.appendChild(img);
+        });
+      }
+    });
+  }
+
+  updateUI() {
+    const isWhiteTurn = this.game.currentTurn === 'w';
+    this.turnText.textContent = isWhiteTurn ? 'White to move' : 'Black to move';
+    this.turnIndicator.className = 'turn-indicator ' + (isWhiteTurn ? 'white-turn' : 'black-turn');
+
+    if (this.mode === 'online' && this.multiplayer) {
+      const isMyTurn = this.game.currentTurn === this.multiplayer.myColor;
+      this.turnText.textContent = isMyTurn ? 'Your turn' : "Opponent's turn";
+    }
+
+    this.updateCapturedPieces();
+  }
+
+  updateCapturedPieces() {
+    this.capturedWhite.innerHTML = '';
+    this.capturedBlack.innerHTML = '';
+
+    const pieceOrder = { Q: 0, R: 1, B: 2, N: 3, P: 4 };
+
+    const sortedWhiteCaptured = [...this.game.capturedPieces.w].sort(
+      (a, b) => pieceOrder[a.type] - pieceOrder[b.type]
+    );
+    const sortedBlackCaptured = [...this.game.capturedPieces.b].sort(
+      (a, b) => pieceOrder[a.type] - pieceOrder[b.type]
+    );
+
+    sortedWhiteCaptured.forEach(piece => {
+      const img = document.createElement('img');
+      img.src = `assets/pieces/${this.board.pieceSet}/${piece.color}${piece.type}.svg`;
+      img.alt = `${piece.color}${piece.type}`;
+      img.className = 'captured-piece';
+      this.capturedWhite.appendChild(img);
+    });
+
+    sortedBlackCaptured.forEach(piece => {
+      const img = document.createElement('img');
+      img.src = `assets/pieces/${this.board.pieceSet}/${piece.color}${piece.type}.svg`;
+      img.alt = `${piece.color}${piece.type}`;
+      img.className = 'captured-piece';
+      this.capturedBlack.appendChild(img);
+    });
+  }
+
+  showPromotionModal(data) {
+    const promotionPieces = document.getElementById('promotion-pieces');
+    promotionPieces.innerHTML = '';
+
+    const types = ['Q', 'R', 'B', 'N'];
+    types.forEach(type => {
+      const btn = document.createElement('button');
+      btn.className = 'promotion-choice';
+      const img = document.createElement('img');
+      img.src = `assets/pieces/${this.board.pieceSet}/${data.color}${type}.svg`;
+      img.alt = type;
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        this.hidePromotionModal();
+        this.board.finishPromotion(type);
+
+        if (this.mode === 'online' && this.multiplayer) {
+          this.multiplayer.sendPromotion(type);
+        }
+
+        this.updateUI();
+      });
+      promotionPieces.appendChild(btn);
+    });
+
+    this.promotionModal.classList.add('visible');
+    this.promotionOverlay.classList.add('visible');
+  }
+
+  hidePromotionModal() {
+    this.promotionModal.classList.remove('visible');
+    this.promotionOverlay.classList.remove('visible');
+  }
+
+  updatePromotionPreviews() {
+    if (this.promotionModal.classList.contains('visible') && this.game.promotionPending) {
+      this.showPromotionModal(this.game.promotionPending);
+    }
+  }
+
+  showGameOver(result) {
+    this.gameOverMessage.textContent = result.message;
+    this.gameOverOverlay.classList.add('visible');
+  }
+
+  newGame() {
+    this.board.resetBoard();
+
+    if (this.mode === 'online' && this.multiplayer) {
+      this.board.setLockedPerspective(this.multiplayer.myColor);
+      this.multiplayer.sendNewGame();
+    }
+
+    this.gameOverOverlay.classList.remove('visible');
+    this.hidePromotionModal();
+    this.updateUI();
+  }
+
+  undo() {
+    if (this.mode === 'online') return;
+    if (this.board.undoMove()) {
+      this.gameOverOverlay.classList.remove('visible');
+      this.hidePromotionModal();
+      this.updateUI();
+    }
+  }
+
+  openSettings() {
+    this.updatePieceSetPreviews();
+    this.settingsPanel.classList.add('visible');
+    this.settingsOverlay.classList.add('visible');
+  }
+
+  closeSettings() {
+    this.settingsPanel.classList.remove('visible');
+    this.settingsOverlay.classList.remove('visible');
+  
+  }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  new ChessApp();
+});
