@@ -38,6 +38,10 @@ class ChessApp {
     document.getElementById('btn-close-settings').addEventListener('click', () => this.closeSettings());
     this.settingsOverlay.addEventListener('click', () => this.closeSettings());
     document.getElementById('btn-play-again').addEventListener('click', () => this.newGame());
+    document.getElementById('btn-return-home').addEventListener('click', () => {
+      this.closeSettings();
+      this.returnToLobby();
+    });
 
     const pieceSetOptions = document.querySelectorAll('.piece-set-option');
     pieceSetOptions.forEach(option => {
