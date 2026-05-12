@@ -8,7 +8,7 @@
   --square-light-hover: #fcf1df;
   --square-dark-hover: #a67551;
 
-  --accent-gold: transparent;
+  --accent-gold: #c4973b;
   --accent-gold-dim: rgba(196, 151, 59, 0.35);
   --accent-gold-glow: rgba(196, 151, 59, 0.5);
   --accent-red: #c44b3b;
@@ -791,7 +791,7 @@ body::after {
 }
 
 .lobby-overlay.visible {
-  opacity:acity: 1;
+  opacity: 1;
   pointer-events: auto;
 }
 
