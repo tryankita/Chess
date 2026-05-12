@@ -866,7 +866,6 @@ body::after {
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  0.1em;
   color: var(--text-primary);
   margin-bottom: 1.5rem;
 }
@@ -953,7 +952,7 @@ body::after {
 }
 
 .connection-status.connected {
-  color:
+  color: #7dcea0;
   background: rgba(125, 206, 160, 0.1);
   border: 1px solid rgba(125, 206, 160, 0.2);
 }
@@ -967,7 +966,7 @@ body::after {
 .btn-resign:hover {
   background: rgba(196, 75, 59, 0.12);
   border-color: rgba(196, 75, 59, 0.35);
-  color:
+  color: #c44b3b;
   box-shadow: 0 4px 16px rgba(196, 75, 59, 0.12);
 }
 
